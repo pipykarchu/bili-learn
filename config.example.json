@@ -1,0 +1,8 @@
+{
+  "llmBaseUrl": "https://api.tu-zi.com/v1",
+  "llmApiKey": "",
+  "llmModel": "gemini-2.5-flash-lite",
+  "asrBaseUrl": "https://api.tu-zi.com/v1",
+  "asrApiKey": "",
+  "asrModel": "whisper-large-v3"
+}
