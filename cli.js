@@ -10,6 +10,7 @@
 //   BILI_ASR_BASE_URL / BILI_ASR_API_KEY / BILI_ASR_MODEL
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import process from 'node:process'
@@ -282,6 +283,12 @@ async function transcribeLocalAsr(mp3Path, { rangeStart = 0 } = {}) {
   }
 }
 
+// 抖音 cookies（游客身份，yt-dlp 解析抖音必需；过期时用 cdp_dy_cookies.js 刷新）
+function dyCookiesOpt() {
+  const p = join(SCRIPT_DIR, 'dy_cookies.txt')
+  return existsSync(p) ? { enabled: true, filePath: p } : { enabled: false }
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2))
   if (opts.help) {
@@ -305,19 +312,20 @@ async function main() {
 
   const { bili, whisper, util } = await loadWebModules()
   const bvid = util.extractBvid(opts.url)
-  if (!bvid) {
-    console.error('无法识别 BV 号，请检查链接')
+  const isWebVideo = !bvid // 抖音/其他网页视频走通用路径
+  if (!bvid && !util.isDouyinUrl(opts.url)) {
+    console.error('无法识别 B站 BV 号或受支持的视频链接（B站/抖音），请检查链接')
     process.exit(1)
   }
 
   // 1. 元信息
-  console.error(`[1/4] 获取视频元信息：${bvid}`)
-  const meta = await bili.fetchMeta(opts.url)
+  console.error(`[1/4] 获取视频元信息：${bvid || opts.url}`)
+  const meta = isWebVideo ? await bili.fetchWebMeta(opts.url, { cookies: dyCookiesOpt() }) : await bili.fetchMeta(opts.url)
   console.error(`  「${meta.title}」 时长 ${formatTime(meta.duration)}  UP: ${meta.uploader}`)
 
   if (opts.metaOnly) {
     const out = { ...meta, url: opts.url }
-    console.log(opts.json ? JSON.stringify(out, null, 2) : `标题: ${meta.title}\n时长: ${formatTime(meta.duration)}\nUP: ${meta.uploader}\nBV: ${meta.bvid}`)
+    console.log(opts.json ? JSON.stringify(out, null, 2) : `标题: ${meta.title}\n时长: ${formatTime(meta.duration)}\nUP: ${meta.uploader}\nID: ${meta.bvid || meta.videoId || ''}`)
     return
   }
 
@@ -330,10 +338,16 @@ async function main() {
   console.error('[2/4] 下载音频（yt-dlp）...')
   let dir = null
   try {
-    const dl = await bili.downloadAudio(opts.url, {
-      rangeStart: opts.rangeStart,
-      rangeEnd: opts.rangeEnd,
-    })
+    const dl = isWebVideo
+      ? await bili.downloadWebAudio(opts.url, {
+          rangeStart: opts.rangeStart,
+          rangeEnd: opts.rangeEnd,
+          cookies: dyCookiesOpt(),
+        })
+      : await bili.downloadAudio(opts.url, {
+          rangeStart: opts.rangeStart,
+          rangeEnd: opts.rangeEnd,
+        })
     dir = dl.dir
 
     // 3. ASR 转写
@@ -363,7 +377,7 @@ async function main() {
       const header = [
         `# ${meta.title}`,
         ``,
-        `> BV: ${bvid} | 时长: ${formatTime(meta.duration)} | UP: ${meta.uploader}`,
+        `> ${bvid ? 'BV' : '视频ID'}: ${bvid || meta.videoId || '-'} | 时长: ${formatTime(meta.duration)} | UP: ${meta.uploader}`,
         `> 分析时间: ${new Date().toLocaleString('zh-CN')}`,
         `> ASR: 本地 SenseVoice（免费离线）`,
         ``,
@@ -443,7 +457,7 @@ async function main() {
     const header = [
       `# ${meta.title}`,
       ``,
-      `> BV: ${bvid} | 时长: ${formatTime(meta.duration)} | UP: ${meta.uploader}`,
+      `> ${bvid ? 'BV' : '视频ID'}: ${bvid || meta.videoId || '-'} | 时长: ${formatTime(meta.duration)} | UP: ${meta.uploader}`,
       `> 分析时间: ${new Date().toLocaleString('zh-CN')}`,
       ``,
       `**一句话总结**：${result.summary || ''}`,
