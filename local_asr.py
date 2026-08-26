@@ -3,6 +3,7 @@
 # 输出: JSON {segments: [{start, end, text}], language}
 import argparse
 import json
+import os
 import sys
 import time
 
@@ -75,7 +76,7 @@ def transcribe_file(recognizer, wav_path, language="auto"):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("audio", help="WAV 文件路径")
-    parser.add_argument("--model-dir", default=r"C:\Users\皮玺玉\.local\bin\bili-learn\models\sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09")
+    parser.add_argument("--model-dir", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09"))
     parser.add_argument("--lang", default="auto")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()

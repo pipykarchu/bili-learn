@@ -1,4 +1,4 @@
-# BiliLearn 一键安装脚本（Windows）
+﻿# BiliLearn 一键安装脚本（Windows）
 # 安装: node / ffmpeg / yt-dlp / Python venv + SenseVoice int8 模型
 # 用法: powershell -ExecutionPolicy Bypass -File install.ps1
 $ErrorActionPreference = "Stop"
