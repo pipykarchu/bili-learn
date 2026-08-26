@@ -1,19 +1,19 @@
 ---
 name: bilibili-video-analysis
-description: B站视频 AI 学习助手（BiliLearn）：把任意 B站视频链接变成带时间戳逐字稿 + 学习纲要 + 思维导图 + PPT 大纲。转写走本地 SenseVoice（免费离线），LLM 整理走 OpenAI 兼容网关。当用户贴出 bilibili/B站视频链接要求分析、学习、总结、转笔记、做脑图/PPT 时使用。
+description: 视频 AI 学习助手（BiliLearn）：把 B站/抖音视频链接变成带时间戳逐字稿 + 学习纲要 + 思维导图 + PPT 大纲。转写走本地 SenseVoice（免费离线），LLM 整理走 OpenAI 兼容网关。当用户贴出 bilibili/B站/抖音视频链接要求分析、学习、总结、转笔记、做脑图/PPT 时使用。
 version: 1.0.0
 platforms: [windows]
 ---
 
-# Bilibili 视频 AI 学习分析
+# Bilibili / 抖音 视频 AI 学习分析
 
-基于 BiliLearn CLI（`D:\pxy\AI产品工作\技能\bili-learn`）的 Hermes 技能封装。
+基于 BiliLearn CLI（`D:\pxy\AI产品工作\技能\bili-learn`）的 Hermes 技能封装。支持 B站（BV 号/链接）和抖音（v.douyin.com 短链/完整链接）。
 
 ## 触发场景
 
-- 用户贴出 B站视频链接（`https://www.bilibili.com/video/BV...` 或 `b23.tv` 短链）要求分析/学习/总结
+- 用户贴出 B站视频链接（`https://www.bilibili.com/video/BV...` 或 `b23.tv` 短链）或抖音链接（`v.douyin.com/...`）要求分析/学习/总结
 - 用户说「把这个视频转成笔记/大纲/思维导图/PPT」「视频讲了什么」
-- 用户给 BV 号要求提取逐字稿
+- 用户给 BV 号或抖音视频 ID 要求提取逐字稿
 
 ## 命令
 
@@ -54,6 +54,12 @@ Markdown 笔记包含：总结 / 学习纲要 / Mermaid 思维导图 / PPT 大�
 - 单次区间 ≤30 分钟，超长视频分段处理
 - SenseVoice 中文效果最佳，重口音/英文歌曲一般
 - B站视频需公开可访问
+- **抖音需新鲜 cookies**：`bili-learn\dy_cookies.txt` 过期（yt-dlp 报 Fresh cookies needed）时，用无头 Edge 刷新：
+  ```powershell
+  # 启动无头 Edge（后台）→ 运行脚本 → 关闭 Edge
+  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --remote-debugging-port=9222 --user-data-dir="D:\pxy\AI产品工作\技能\.tmp-edge-dy" about:blank
+  node "D:\pxy\AI产品工作\技能\bili-learn\cdp_dy_cookies.js" "https://www.douyin.com/" "D:\pxy\AI产品工作\技能\bili-learn\dy_cookies.txt"
+  ```
 - 首次转写前确认已跑过 `install.ps1`（装 yt-dlp + Python venv + SenseVoice 模型 ~230MB）
 
 ## 验证
